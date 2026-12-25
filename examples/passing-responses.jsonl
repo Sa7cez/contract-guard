@@ -1,0 +1,1 @@
+{"id":"structured-pass","output":"```json\n{\"answer\":\"The export is ready\",\"confidence\":0.95,\"status\":\"ok\"}\n```","usage":{"input_tokens":1000,"output_tokens":200}}

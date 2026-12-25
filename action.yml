@@ -1,0 +1,58 @@
+name: 'Contract Guard'
+description: 'Deterministic local validation of structured model output against a JSON contract.'
+author: 'Kasumi Lab'
+branding:
+  icon: 'check-circle'
+  color: 'green'
+
+inputs:
+  contract-file:
+    description: 'Path to the JSON contract specification.'
+    required: true
+  responses-file:
+    description: 'Path to JSON or JSONL output samples.'
+    required: true
+  fail-on-regression:
+    description: 'Fail the step when one or more samples violate the contract.'
+    required: false
+    default: 'true'
+  max-cost-usd:
+    description: 'Optional aggregate run budget in USD, checked with integer micro-USD arithmetic.'
+    required: false
+    default: ''
+
+outputs:
+  passed:
+    description: 'Number of output samples that passed every configured rule.'
+    value: ${{ steps.contract-guard.outputs.passed }}
+  failed:
+    description: 'Number of output samples that failed one or more configured rules.'
+    value: ${{ steps.contract-guard.outputs.failed }}
+  score:
+    description: 'Integer percentage of output samples that passed.'
+    value: ${{ steps.contract-guard.outputs.score }}
+  verdict:
+    description: 'One of PASS, REGRESSION, or BUDGET_EXCEEDED.'
+    value: ${{ steps.contract-guard.outputs.verdict }}
+
+runs:
+  using: composite
+  steps:
+    - id: contract-guard
+      name: Run Contract Guard validator
+      shell: bash
+      env:
+        INPUT_CONTRACT_FILE: ${{ inputs.contract-file }}
+        INPUT_RESPONSES_FILE: ${{ inputs.responses-file }}
+        INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
+        INPUT_MAX_COST_USD: ${{ inputs.max-cost-usd }}
+        PYTHONDONTWRITEBYTECODE: '1'
+      run: >-
+        set -euo pipefail &&
+        python3 "${{ github.action_path }}/scripts/contract_guard.py"
+        --contract-file "$INPUT_CONTRACT_FILE"
+        --responses-file "$INPUT_RESPONSES_FILE"
+        --fail-on-regression "$INPUT_FAIL_ON_REGRESSION"
+        --max-cost-usd "$INPUT_MAX_COST_USD"
+        --report-json "${RUNNER_TEMP:-.}/contract-guard-report.json"
+        --report-markdown "${RUNNER_TEMP:-.}/contract-guard-report.md"

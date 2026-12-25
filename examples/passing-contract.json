@@ -1,0 +1,26 @@
+{
+  "name": "structured-extraction",
+  "version": "1.0",
+  "extract_markdown_fence": true,
+  "rules": {
+    "required_keys": ["answer", "confidence", "status"],
+    "types": {
+      "answer": "string",
+      "confidence": "number",
+      "status": "string"
+    },
+    "enum_values": {
+      "status": ["ok", "needs_review"]
+    },
+    "bounds": {
+      "confidence": {"min": 0, "max": 1}
+    },
+    "forbidden_substrings": ["I cannot", "unable to", "error"]
+  },
+  "cost": {
+    "input_rate_micro_per_1m": 1000000,
+    "output_rate_micro_per_1m": 2000000,
+    "cache_read_rate_micro_per_1m": 0,
+    "cache_write_rate_micro_per_1m": 0
+  }
+}
