@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: guard
-        uses: kasumi-lab/contract-guard@v1
+        uses: Sa7cez/contract-guard@v1
         with:
           contract-file: packages/contract-guard/examples/passing-contract.json
           responses-file: packages/contract-guard/examples/passing-responses.jsonl
